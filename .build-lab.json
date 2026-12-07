@@ -1,0 +1,7 @@
+{
+  "name": "slotwise",
+  "description": "Time-zone-correct booking engine: RRULE recurrence, DST-safe slots, conflict detection, embeddable widget",
+  "language": "TypeScript",
+  "arc_days": 7,
+  "pages": true
+}
