@@ -1,0 +1,72 @@
+# slotwise
+
+**Live demo: https://striv11.github.io/slotwise/** (landing page now; interactive demo planned)
+
+> A time-zone-correct booking and scheduling engine: recurring availability (RRULE), DST-safe slots, conflict detection, and an embeddable booking widget, all client-side.
+
+![CI](https://github.com/Striv11/slotwise/actions/workflows/ci.yml/badge.svg)
+
+## Problem
+
+Booking tools (Calendly, Cal.com) hide hard problems: "every Monday 9:00 in New York" must stay 9:00 across DST changes, a host in Sydney and a guest in Los Angeles must agree on the same instant, and overlapping bookings, buffers and notice periods must never produce a double booking. Most hand-rolled schedulers get these wrong twice a year.
+
+## Motivation
+
+Build the availability engine from scratch, with no date libraries: an RFC 5545 recurrence expander, a wall-clock-to-instant zone layer on `Intl`, and an interval-based slot generator, then wrap it in a product-quality booking UI. Engineering ideas: wall-clock vs instant arithmetic, DST gaps/overlaps, interval algebra, property-based testing against invariants.
+
+## Architecture
+
+```
+ RRULE text ──► parseRRule ──► occurrences() ──► wall-clock (Local) values
+                                                    │
+                                          zone layer (Intl) ──► UTC instants
+                                                    │
+ availability rules ─┐                              ▼
+ existing bookings ──┼──► interval algebra ──► free slots ──► booking UI / widget
+ buffers, notice ────┘      (subtract, merge)
+```
+
+Key invariants: a `Local` is a calendar carrier, never an instant; slots never overlap a booking or buffer; output is sorted and de-duplicated.
+
+Status: `src/local.ts` and `src/rrule.ts` exist (day 1). The rest is in [PLAN.md](PLAN.md).
+
+## Setup
+
+Requires Node 22+.
+
+```
+npm ci
+bash check.sh      # format check, lint, typecheck, tests
+npm run build      # static site in dist/
+```
+
+## Demo
+
+Planned. Day 1 engine usage, from a test or REPL:
+
+```ts
+import { parseRRule, between } from "./src/rrule.js";
+import { parseLocal, formatLocal } from "./src/local.js";
+const rule = parseRRule("FREQ=MONTHLY;BYDAY=2TU,-1FR");
+between(
+  rule,
+  parseLocal("2026-12-01T09:00"),
+  parseLocal("2026-12-01"),
+  parseLocal("2027-02-01"),
+).map(formatLocal);
+```
+
+## Design decisions & trade-offs
+
+- No date library: `Date.UTC` is used only as a calendar carrier; zones go through `Intl.DateTimeFormat`.
+- RRULE subset (DAILY/WEEKLY/MONTHLY, BYDAY, BYMONTHDAY, COUNT/UNTIL/WKST): the parts booking needs. YEARLY, BYSETPOS and time-level BY* parts are out of scope for v1.
+- DTSTART is always the first instance, per RFC 5545.
+
+## Roadmap
+
+- [x] Day 1: RRULE parser and expander
+- [ ] Zone layer, slot generator, conflicts, UI, widget, benchmarks and e2e (see PLAN.md)
+
+## License
+
+MIT. See [LICENSE](LICENSE).
