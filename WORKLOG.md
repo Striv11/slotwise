@@ -10,3 +10,11 @@ Newest entries at the bottom. Each entry records what actually changed, what was
 - Added a placeholder landing page and the Pages workflow; the real UI arrives on day 5.
 - Learned: always emitting DTSTART first (per RFC) simplifies the expander versus filtering inside the loop.
 - Next: the Intl-based time-zone layer with DST gap/overlap handling.
+
+## 2026-12-08 (day 2)
+
+- Added `src/zone.ts`: `toLocal`, `toInstant`, `offsetAt`, `isValidZone`, `formatOffset`, built only on `Intl.DateTimeFormat` (`hourCycle: h23` to avoid "24:00").
+- `toInstant` brackets the transition by probing offsets 24h either side, keeps candidates that round-trip, picks the earliest (overlap), or falls back to the pre-transition offset (gap, shifts forward).
+- 15 tests: known transitions in New_York, London, Lord_Howe (30-min DST), Kolkata; a 2-year 15-minute round-trip sweep asserting exactly the expected number of gap-affected times per zone; monotonicity.
+- Learned: Lord_Howe's 30-minute shift is the case that breaks "assume 1h" shortcuts; the offset-probing approach handles it without special cases.
+- Next: day 3, availability rules + slot generator using the zone layer (buffers, notice, horizon, property test).

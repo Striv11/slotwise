@@ -28,7 +28,7 @@ Build the availability engine from scratch, with no date libraries: an RFC 5545 
 
 Key invariants: a `Local` is a calendar carrier, never an instant; slots never overlap a booking or buffer; output is sorted and de-duplicated.
 
-Status: `src/local.ts` and `src/rrule.ts` exist (day 1). The rest is in [PLAN.md](PLAN.md).
+Status: `src/local.ts`, `src/rrule.ts` (day 1) and `src/zone.ts` (day 2) exist. The rest is in [PLAN.md](PLAN.md).
 
 ## Setup
 
@@ -60,12 +60,14 @@ between(
 
 - No date library: `Date.UTC` is used only as a calendar carrier; zones go through `Intl.DateTimeFormat`.
 - RRULE subset (DAILY/WEEKLY/MONTHLY, BYDAY, BYMONTHDAY, COUNT/UNTIL/WKST): the parts booking needs. YEARLY, BYSETPOS and time-level BY* parts are out of scope for v1.
+- Zones: a wall time in a DST gap shifts forward by the gap (02:30 -> 03:30); in an overlap the earlier instant wins. Offsets come from `Intl` at minute precision.
 - DTSTART is always the first instance, per RFC 5545.
 
 ## Roadmap
 
 - [x] Day 1: RRULE parser and expander
-- [ ] Zone layer, slot generator, conflicts, UI, widget, benchmarks and e2e (see PLAN.md)
+- [x] Day 2: Intl-based zone layer (`toInstant`/`toLocal`, DST gap/overlap rules)
+- [ ] Slot generator, conflicts, UI, widget, benchmarks and e2e (see PLAN.md)
 
 ## License
 
