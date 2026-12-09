@@ -28,7 +28,7 @@ Build the availability engine from scratch, with no date libraries: an RFC 5545 
 
 Key invariants: a `Local` is a calendar carrier, never an instant; slots never overlap a booking or buffer; output is sorted and de-duplicated.
 
-Status: `src/local.ts`, `src/rrule.ts` (day 1) and `src/zone.ts` (day 2) exist. The rest is in [PLAN.md](PLAN.md).
+Status: `src/local.ts`, `src/rrule.ts` (day 1), `src/zone.ts` (day 2), `src/intervals.ts` and `src/slots.ts` (day 3) exist. The rest is in [PLAN.md](PLAN.md).
 
 ## Setup
 
@@ -61,13 +61,15 @@ between(
 - No date library: `Date.UTC` is used only as a calendar carrier; zones go through `Intl.DateTimeFormat`.
 - RRULE subset (DAILY/WEEKLY/MONTHLY, BYDAY, BYMONTHDAY, COUNT/UNTIL/WKST): the parts booking needs. YEARLY, BYSETPOS and time-level BY* parts are out of scope for v1.
 - Zones: a wall time in a DST gap shifts forward by the gap (02:30 -> 03:30); in an overlap the earlier instant wins. Offsets come from `Intl` at minute precision.
+- Slots: availability windows are expanded in host wall-clock time and converted per occurrence, so DST-day windows are 23 or 25 hours long in instants. The slot grid is anchored at each free window's start; a booking removes `[start - bufferAfter, end + bufferBefore)` from availability, so the grid restarts after it.
 - DTSTART is always the first instance, per RFC 5545.
 
 ## Roadmap
 
 - [x] Day 1: RRULE parser and expander
 - [x] Day 2: Intl-based zone layer (`toInstant`/`toLocal`, DST gap/overlap rules)
-- [ ] Slot generator, conflicts, UI, widget, benchmarks and e2e (see PLAN.md)
+- [x] Day 3: availability rules and slot generator (`generateSlots`, buffers, notice, horizon)
+- [ ] Conflicts, UI, widget, benchmarks and e2e (see PLAN.md)
 
 ## License
 
