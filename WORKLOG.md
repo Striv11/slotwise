@@ -26,3 +26,11 @@ Newest entries at the bottom. Each entry records what actually changed, what was
 - Tests: DST-day windows (23h spring, 25h fall), exceptions/buffers, notice without grid shift, guest-zone grouping, and a seeded 1000-case property test (4 zones, random bookings/buffers) asserting no slot or its buffers overlap a booking, plus ordering and uniqueness.
 - Learned: anchoring the slot grid to the window start (filtering by notice instead of clipping) avoids odd slot times like 10:07.
 - Next: day 4, conflict detection and booking store (double-booking rejection, reschedule/cancel, localStorage behind an interface).
+
+## 2026-12-10 (day 4)
+
+- Added `src/conflicts.ts`: `findOverlaps` (sweep, all overlapping pairs) and `DisjointSet` (sorted disjoint intervals, binary-search conflict lookup).
+- Added `src/store.ts`: `BookingStore` with add / reschedule / cancel, `BookingConflictError`, buffer-aware conflict checks matching the slot generator, and persistence behind a `KeyValueStorage` interface (`MemoryStorage` included; `localStorage` fits as-is).
+- Tests: brute-force comparison for `findOverlaps` (300 lists) and for the store (2000 random add/cancel/reschedule ops), buffers, failed reschedule leaving state intact, corrupt storage, and a DST-day case where store bookings feed `generateSlots` and no slot conflicts.
+- Learned: since the store forbids overlaps, ordering by start equals ordering by end, which makes the lookup a plain binary search and avoids a full interval tree. Buffers are handled by widening the query the opposite way rather than the stored bookings.
+- Next: day 5, Vite booking UI (month calendar, slot picker, zone selector, states, responsive, keyboard).
