@@ -28,7 +28,7 @@ Build the availability engine from scratch, with no date libraries: an RFC 5545 
 
 Key invariants: a `Local` is a calendar carrier, never an instant; slots never overlap a booking or buffer; output is sorted and de-duplicated.
 
-Status: `src/local.ts`, `src/rrule.ts` (day 1), `src/zone.ts` (day 2), `src/intervals.ts` and `src/slots.ts` (day 3), `src/conflicts.ts` and `src/store.ts` (day 4) exist. The rest is in [PLAN.md](PLAN.md).
+Status: `src/local.ts`, `src/rrule.ts` (day 1), `src/zone.ts` (day 2), `src/intervals.ts` and `src/slots.ts` (day 3), `src/conflicts.ts` and `src/store.ts` (day 4), `src/calendar.ts`, `src/demo-model.ts` and the Vite UI in `web/` (day 5) exist. The rest is in [PLAN.md](PLAN.md).
 
 ## Setup
 
@@ -37,12 +37,13 @@ Requires Node 22+.
 ```
 npm ci
 bash check.sh      # format check, lint, typecheck, tests
+npm run dev        # Vite dev server for the booking UI
 npm run build      # static site in dist/
 ```
 
 ## Demo
 
-Planned. Day 1 engine usage, from a test or REPL:
+`npm run dev` opens the booking UI: a month calendar and slot picker shown in the guest's zone (selectable), a booking form, and a cancellable bookings list persisted in `localStorage`. Engine usage, from a test or REPL:
 
 ```ts
 import { parseRRule, between } from "./src/rrule.js";
@@ -63,6 +64,7 @@ between(
 - Zones: a wall time in a DST gap shifts forward by the gap (02:30 -> 03:30); in an overlap the earlier instant wins. Offsets come from `Intl` at minute precision.
 - Slots: availability windows are expanded in host wall-clock time and converted per occurrence, so DST-day windows are 23 or 25 hours long in instants. The slot grid is anchored at each free window's start; a booking removes `[start - bufferAfter, end + bufferBefore)` from availability, so the grid restarts after it.
 - Bookings: the store keeps accepted bookings pairwise disjoint, so a sorted array answers conflict queries by binary search (O(log n + k)); `findOverlaps` is a sweep for arbitrary lists. Buffers use the same semantics as the slot generator. Persistence goes through a `getItem`/`setItem` interface (works with `localStorage`); corrupt or conflicting stored entries are skipped on load.
+- UI: pure logic (grid, keyboard navigation, zone formatting, slot view-model) lives in `src/` and is unit-tested; `web/main.ts` is a thin DOM layer built with `textContent` only (no `innerHTML`). Days without slots stay focusable via `aria-disabled` so arrow keys can cross them.
 - DTSTART is always the first instance, per RFC 5545.
 
 ## Roadmap
@@ -71,7 +73,8 @@ between(
 - [x] Day 2: Intl-based zone layer (`toInstant`/`toLocal`, DST gap/overlap rules)
 - [x] Day 3: availability rules and slot generator (`generateSlots`, buffers, notice, horizon)
 - [x] Day 4: conflict detection and booking store (`BookingStore`, `findOverlaps`)
-- [ ] UI, widget, benchmarks and e2e (see PLAN.md)
+- [x] Day 5: booking UI (Vite, month calendar, slot picker, zone selector, keyboard, light/dark)
+- [ ] Host view, widget, benchmarks and e2e (see PLAN.md)
 
 ## License
 

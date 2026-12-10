@@ -3,26 +3,63 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>slotwise: booking availability engine</title>
-    <style>
-      :root {
-        color-scheme: light dark;
-        font:
-          16px/1.5 system-ui,
-          sans-serif;
-      }
-      body {
-        max-width: 40rem;
-        margin: 4rem auto;
-        padding: 0 1rem;
-      }
-    </style>
+    <meta name="color-scheme" content="light dark" />
+    <title>slotwise: book a time</title>
+    <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <h1>slotwise</h1>
-    <p>
-      A time-zone-correct booking and scheduling engine. The interactive demo is under
-      construction (see PLAN.md).
-    </p>
+    <main class="app">
+      <header class="head">
+        <h1>slotwise</h1>
+        <p class="sub">
+          Book a 30-minute call with the host. Hours are 09:00-17:00 Mon-Fri in
+          <strong id="host-zone"></strong>.
+        </p>
+      </header>
+
+      <div class="zone-row">
+        <label for="zone">Your time zone</label>
+        <select id="zone"></select>
+      </div>
+
+      <div id="status" role="status" aria-live="polite" class="status" hidden></div>
+
+      <section class="layout">
+        <div class="panel" aria-labelledby="cal-title">
+          <div class="cal-head">
+            <button id="prev" type="button" aria-label="Previous month">‹</button>
+            <h2 id="cal-title"></h2>
+            <button id="next" type="button" aria-label="Next month">›</button>
+          </div>
+          <table id="grid" role="grid" aria-labelledby="cal-title"></table>
+        </div>
+
+        <div class="panel" aria-labelledby="slots-title">
+          <h2 id="slots-title">Pick a day</h2>
+          <div id="slots" class="slots"></div>
+        </div>
+      </section>
+
+      <section id="confirm" class="panel" hidden aria-labelledby="confirm-title">
+        <h2 id="confirm-title">Confirm booking</h2>
+        <p id="confirm-text"></p>
+        <form id="form">
+          <label for="name">Your name</label>
+          <input id="name" name="name" required autocomplete="name" />
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" />
+          <div class="actions">
+            <button type="submit" class="primary">Book it</button>
+            <button type="button" id="cancel">Back</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="mine-title">
+        <h2 id="mine-title">Your bookings</h2>
+        <ul id="mine" class="mine"></ul>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
   </body>
 </html>

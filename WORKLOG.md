@@ -34,3 +34,11 @@ Newest entries at the bottom. Each entry records what actually changed, what was
 - Tests: brute-force comparison for `findOverlaps` (300 lists) and for the store (2000 random add/cancel/reschedule ops), buffers, failed reschedule leaving state intact, corrupt storage, and a DST-day case where store bookings feed `generateSlots` and no slot conflicts.
 - Learned: since the store forbids overlaps, ordering by start equals ordering by end, which makes the lookup a plain binary search and avoids a full interval tree. Buffers are handled by widening the query the opposite way rather than the stored bookings.
 - Next: day 5, Vite booking UI (month calendar, slot picker, zone selector, states, responsive, keyboard).
+
+## 2026-12-11 (day 5)
+
+- Added `src/calendar.ts` (month grids with configurable week start, day keys, WAI-ARIA-style grid keyboard navigation, zone-aware time/day formatting) and `src/demo-model.ts` (demo host config and `slotsByGuestDay`), with 10 new tests including a Sydney-vs-New-York day-shift case.
+- Replaced the placeholder build with Vite (`web/index.html`, `main.ts`, `style.css`): month calendar, slot picker in the guest zone with a zone selector, booking form, cancel list persisted via `localStorage` (falls back to memory with a notice), skeleton loading state, empty states, conflict/error banner, responsive grid, light/dark via `prefers-color-scheme`.
+- Learned: a day that is empty in the guest zone is not the same as one empty in the host zone (Sydney's Sunday is New York's Saturday), so slots must be grouped after conversion. Disabled buttons drop out of the tab order, so empty days use `aria-disabled`.
+- Caveat: no browser was available here, so the UI is verified by typecheck, lint, unit tests and a successful `vite build`, not by eye; 375px layout and keyboard flow still need the Playwright run planned for day 7. `vite` was added to devDependencies at the already-locked 5.4.21 (lockfile root entry edited by hand because the registry was unreachable).
+- Next: day 6, host availability editor (RRULE builder), bookings list, ICS export, embeddable widget.
