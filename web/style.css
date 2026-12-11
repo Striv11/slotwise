@@ -212,3 +212,17 @@ form {
     animation: none;
   }
 }
+
+.days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  border: 0;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+.day-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}

@@ -12,6 +12,8 @@ import {
 } from "../src/calendar.js";
 import { HOST_ZONE, SLOT_MINUTES, slotsByGuestDay } from "../src/demo-model.js";
 import type { Interval } from "../src/intervals.js";
+import { describeWeeklyHours } from "../src/availability-builder.js";
+import { loadHours } from "../src/host-config.js";
 import { BookingConflictError, BookingStore } from "../src/store.js";
 import { formatOffset, isValidZone, offsetAt } from "../src/zone.js";
 
@@ -42,6 +44,14 @@ function el<K extends keyof HTMLElementTagNameMap>(
   node.append(...children);
   return node;
 }
+
+const hoursStorage: Storage | undefined = (() => {
+  try {
+    return localStorage;
+  } catch {
+    return undefined;
+  }
+})();
 
 // Storage can be unavailable (private mode, blocked cookies); fall back to memory.
 let storageProblem = false;
@@ -99,6 +109,7 @@ function initZones(): void {
     zoneSel.append(el("option", { value: z, textContent: zoneLabel(z) }));
   }
   zoneSel.value = state.zone;
+  $("hours-desc").textContent = describeWeeklyHours(loadHours(hoursStorage));
   $("host-zone").textContent = HOST_ZONE.replaceAll("_", " ");
 }
 
@@ -108,7 +119,12 @@ async function refresh(): Promise<void> {
   render();
   try {
     await new Promise((r) => setTimeout(r, 250));
-    state.slots = slotsByGuestDay(Date.now(), store.list(), state.zone);
+    state.slots = slotsByGuestDay(
+      Date.now(),
+      store.list(),
+      state.zone,
+      loadHours(hoursStorage),
+    );
     if (!state.focus) {
       const first = [...state.slots.keys()].sort()[0];
       state.focus = first ?? dayKeyOf(Date.now(), state.zone);

@@ -42,3 +42,12 @@ Newest entries at the bottom. Each entry records what actually changed, what was
 - Learned: a day that is empty in the guest zone is not the same as one empty in the host zone (Sydney's Sunday is New York's Saturday), so slots must be grouped after conversion. Disabled buttons drop out of the tab order, so empty days use `aria-disabled`.
 - Caveat: no browser was available here, so the UI is verified by typecheck, lint, unit tests and a successful `vite build`, not by eye; 375px layout and keyboard flow still need the Playwright run planned for day 7. `vite` was added to devDependencies at the already-locked 5.4.21 (lockfile root entry edited by hand because the registry was unreachable).
 - Next: day 6, host availability editor (RRULE builder), bookings list, ICS export, embeddable widget.
+
+## 2026-12-12 (day 6, part 1)
+
+- Added `src/ics.ts` (RFC 5545 export: UTC times, text escaping, 75-octet folding that never splits a code point), `src/availability-builder.ts` (weekly-hours form model -> RRULE `AvailabilityRule`, validation, inverse, description) and `src/host-config.ts` (validated persistence with default fallback).
+- New host page (`web/host.html`, `host.ts`): weekday/time editor, bookings list, .ics download. The booking page now reads the saved hours (`slotsByGuestDay` takes an optional hours argument). Vite builds two pages via `web/vite.config.ts`.
+- 12 new tests (81 total), incl. a DST check that a built rule keeps 09:00 local across spring-forward, and that saved hours change the offered slots.
+- Learned: a shell heredoc round trip silently turned `"\\;"` into `"\;"` in the ICS escaper; lint caught it. The vite rollup input paths resolve from the cwd, not the root.
+- Caveat: host page is verified by typecheck, lint, tests and `vite build` only, not in a browser. The editor only models one weekly window; exceptions are not exposed in the UI yet.
+- Next: the `<script>` embeddable widget plus a demo page (the remaining day 6 item), then day 7 hardening.

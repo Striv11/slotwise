@@ -28,7 +28,7 @@ Build the availability engine from scratch, with no date libraries: an RFC 5545 
 
 Key invariants: a `Local` is a calendar carrier, never an instant; slots never overlap a booking or buffer; output is sorted and de-duplicated.
 
-Status: `src/local.ts`, `src/rrule.ts` (day 1), `src/zone.ts` (day 2), `src/intervals.ts` and `src/slots.ts` (day 3), `src/conflicts.ts` and `src/store.ts` (day 4), `src/calendar.ts`, `src/demo-model.ts` and the Vite UI in `web/` (day 5) exist. The rest is in [PLAN.md](PLAN.md).
+Status: `src/local.ts`, `src/rrule.ts` (day 1), `src/zone.ts` (day 2), `src/intervals.ts` and `src/slots.ts` (day 3), `src/conflicts.ts` and `src/store.ts` (day 4), `src/calendar.ts`, `src/demo-model.ts` and the Vite UI in `web/` (day 5), `src/ics.ts`, `src/availability-builder.ts`, `src/host-config.ts` and the host page `web/host.html` (day 6) exist. The rest is in [PLAN.md](PLAN.md).
 
 ## Setup
 
@@ -67,6 +67,8 @@ between(
 - UI: pure logic (grid, keyboard navigation, zone formatting, slot view-model) lives in `src/` and is unit-tested; `web/main.ts` is a thin DOM layer built with `textContent` only (no `innerHTML`). Days without slots stay focusable via `aria-disabled` so arrow keys can cross them.
 - DTSTART is always the first instance, per RFC 5545.
 
+- Host view: weekly hours are validated and converted to RRULE-backed availability rules (`weeklyHoursToRule`); they are saved in `localStorage` and read by the booking page. ICS export writes UTC times (no VTIMEZONE), folds lines at 75 octets and escapes text.
+
 ## Roadmap
 
 - [x] Day 1: RRULE parser and expander
@@ -74,7 +76,8 @@ between(
 - [x] Day 3: availability rules and slot generator (`generateSlots`, buffers, notice, horizon)
 - [x] Day 4: conflict detection and booking store (`BookingStore`, `findOverlaps`)
 - [x] Day 5: booking UI (Vite, month calendar, slot picker, zone selector, keyboard, light/dark)
-- [ ] Host view, widget, benchmarks and e2e (see PLAN.md)
+- [x] Day 6 (part): host view with weekly-hours editor, bookings list, ICS export
+- [ ] Embeddable widget, benchmarks and e2e (see PLAN.md)
 
 ## License
 
