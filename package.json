@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Time-zone-correct booking availability engine with RRULE recurrence and conflict detection",
   "scripts": {
-    "build": "vite build web --base ./ --outDir ../dist --emptyOutDir",
+    "build": "vite build web --base ./ --outDir ../dist --emptyOutDir && vite build --config web/vite.widget.config.ts",
     "test": "vitest run",
     "lint": "eslint .",
     "format": "prettier --write .",

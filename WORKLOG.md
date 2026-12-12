@@ -51,3 +51,12 @@ Newest entries at the bottom. Each entry records what actually changed, what was
 - Learned: a shell heredoc round trip silently turned `"\\;"` into `"\;"` in the ICS escaper; lint caught it. The vite rollup input paths resolve from the cwd, not the root.
 - Caveat: host page is verified by typecheck, lint, tests and `vite build` only, not in a browser. The editor only models one weekly window; exceptions are not exposed in the UI yet.
 - Next: the `<script>` embeddable widget plus a demo page (the remaining day 6 item), then day 7 hardening.
+
+## 2026-12-13 (day 6, part 2)
+
+- Added the embeddable widget: `src/widget-config.ts` (parses/validates `data-*` attributes into a `WidgetConfig`, builds `SlotOptions`; throws `WidgetConfigError` on bad zone, weekdays, times or numeric ranges), `web/widget.ts` (shadow-DOM day/slot picker + name form, bookings kept in a `BookingStore`, `slotwise:booked` CustomEvent), `web/vite.widget.config.ts` (IIFE build to `dist/slotwise-widget.js`, 17 kB / 6.8 kB gzip) and the demo page `web/embed.html` (a London-hours widget mounted into a target div, with a host-page event listener).
+- `npm run build` now runs the site build, then the widget build without emptying `dist/`.
+- 12 new tests (93 total) for config parsing/validation and for slots honouring the configured host zone and buffers.
+- Learned: Vite warns that a classic `<script src>` in an HTML entry can't be bundled and leaves it untouched, which is what we want for the embed demo.
+- Caveat: as on earlier days, no browser was available, so the widget DOM is verified by typecheck, lint, build and the config tests, not by eye. Playwright on day 7 should cover it.
+- Day 6 is complete. Next: day 7 hardening: benchmark with a 50 ms budget for one year of slots, Playwright e2e (including the widget and 375px layout), screenshots in README.

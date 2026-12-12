@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>slotwise: embed demo</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="head">
+        <h1>Embed demo</h1>
+        <p class="sub">
+          This page is a stand-in for a third-party site. The widget below is one
+          <code>&lt;script&gt;</code> tag. <a href="./index.html">Full booking page</a>
+        </p>
+      </header>
+      <section class="panel">
+        <h2>Book a call</h2>
+        <div id="book-here"></div>
+        <p id="log" class="empty" role="status"></p>
+      </section>
+      <script
+        src="./slotwise-widget.js"
+        data-host-zone="Europe/London"
+        data-days="1,2,3,4"
+        data-start="10:00"
+        data-end="16:00"
+        data-slot-minutes="30"
+        data-buffer-minutes="10"
+        data-target="book-here"
+        defer
+      ></script>
+      <script>
+        document.addEventListener("slotwise:booked", function (e) {
+          document.getElementById("log").textContent =
+            "Host page received booking " + e.detail.id;
+        });
+      </script>
+    </main>
+  </body>
+</html>
